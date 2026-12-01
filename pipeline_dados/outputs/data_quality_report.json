@@ -1,0 +1,120 @@
+{
+  "executed_at_utc": "2026-12-01T16:45:25.686102+00:00",
+  "raw_shape": [
+    30000,
+    25
+  ],
+  "missing_values_raw": {
+    "ID": 0,
+    "LIMIT_BAL": 0,
+    "SEX": 0,
+    "EDUCATION": 0,
+    "MARRIAGE": 0,
+    "AGE": 0,
+    "PAY_0": 0,
+    "PAY_2": 0,
+    "PAY_3": 0,
+    "PAY_4": 0,
+    "PAY_5": 0,
+    "PAY_6": 0,
+    "BILL_AMT1": 0,
+    "BILL_AMT2": 0,
+    "BILL_AMT3": 0,
+    "BILL_AMT4": 0,
+    "BILL_AMT5": 0,
+    "BILL_AMT6": 0,
+    "PAY_AMT1": 0,
+    "PAY_AMT2": 0,
+    "PAY_AMT3": 0,
+    "PAY_AMT4": 0,
+    "PAY_AMT5": 0,
+    "PAY_AMT6": 0,
+    "default.payment.next.month": 0
+  },
+  "renamed_columns": {
+    "PAY_0": "PAY_1",
+    "default.payment.next.month": "default"
+  },
+  "unique_ids": 30000,
+  "dropped_columns": [
+    "ID"
+  ],
+  "categorical_consolidation": {
+    "EDUCATION": {
+      "undocumented_codes_remapped": [
+        0,
+        5,
+        6
+      ],
+      "remapped_to": 4,
+      "affected_rows": 345,
+      "before": {
+        "0": 14,
+        "1": 10585,
+        "2": 14030,
+        "3": 4917,
+        "4": 123,
+        "5": 280,
+        "6": 51
+      },
+      "after": {
+        "1": 10585,
+        "2": 14030,
+        "3": 4917,
+        "4": 468
+      }
+    },
+    "MARRIAGE": {
+      "undocumented_codes_remapped": [
+        0
+      ],
+      "remapped_to": 3,
+      "affected_rows": 54,
+      "before": {
+        "0": 54,
+        "1": 13659,
+        "2": 15964,
+        "3": 323
+      },
+      "after": {
+        "1": 13659,
+        "2": 15964,
+        "3": 377
+      }
+    }
+  },
+  "deduplication": {
+    "rows_before": 30000,
+    "exact_duplicates_removed": 35,
+    "rows_after": 29965,
+    "conflicting_target_profiles_retained": 21
+  },
+  "domain_checks": {
+    "rows_with_negative_bill_amt_retained": 1930,
+    "limit_bal_min": 10000.0,
+    "limit_bal_max": 1000000.0,
+    "age_min": 21,
+    "age_max": 79,
+    "pay_status_min": -2,
+    "pay_status_max": 8,
+    "pay_amt_negative_count": 0
+  },
+  "processed_shape": [
+    29965,
+    24
+  ],
+  "target_distribution": {
+    "class_0_adimplente": 23335,
+    "class_1_inadimplente": 6630,
+    "default_rate": 0.221258
+  },
+  "split": {
+    "strategy": "stratified_holdout",
+    "test_size": 0.2,
+    "random_state": 42,
+    "train_rows": 23972,
+    "test_rows": 5993,
+    "train_default_rate": 0.221258,
+    "test_default_rate": 0.221258
+  }
+}

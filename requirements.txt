@@ -1,0 +1,27 @@
+# Dependências do Trabalho Final - Engenharia de Sistemas Inteligentes (CK0444 - UFC)
+# Ambiente de referência: Python 3.14 (.venv)
+
+# Pipeline de Dados e Análise Exploratória (Etapa 1)
+numpy==2.5.5
+pandas==3.1.2
+matplotlib==3.11.2
+seaborn==0.13.2
+
+# Pipeline de Modelos e Serialização (Etapa 2)
+scikit-learn==1.9.1
+scipy==1.18.1
+lightgbm==4.7.0
+xgboost==3.4.1
+joblib==1.6.0
+
+# Módulo de Serviço / API REST e Demonstração (Etapa 3)
+fastapi==0.165.0
+uvicorn==0.55.0
+pydantic==2.14.4
+httpx==0.29.0
+
+# Interface Web Interativa (Streamlit)
+streamlit==1.67.0
+
+# Testes Automatizados
+pytest==9.2.0
