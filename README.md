@@ -1,6 +1,6 @@
 # Trabalho Final — Engenharia de Sistemas Inteligentes (CK0444 / UFC)
 
-**Tarefa de Aprendizado de Máquina:** Predição de Inadimplência de Cartão de Crédito (*Credit Card Default Prediction*)  
+**Tarefa de Aprendizado de Máquina:** Predição de Inadimplência de Cartão de Crédito (*Credit Card Default Prediction*)
 **Dataset:** `UCI_Credit_Card.csv` (*Default of Credit Card Clients Dataset* — 30.000 clientes, 25 colunas)
 
 O projeto está organizado nos **três módulos exigidos na especificação (`TrabalhoFinal.pdf`)**, cada um em sua respectiva pasta:
@@ -48,6 +48,12 @@ trabalho_final_esi/
 No PowerShell (Windows), a partir da raiz do projeto:
 
 ```powershell
+# Crie o ambiente virutal 
+python -m venv .venv
+
+# Libere a venv para seu usuário
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+
 # Ativar o ambiente virtual existente
 .\.venv\Scripts\Activate.ps1
 
@@ -68,6 +74,7 @@ Executa extração, auditoria, limpeza, padronização, divisão estratificada (
 ```
 
 **Principais decisões documentadas em [`pipeline_dados/RACIONAL_DADOS.md`](pipeline_dados/RACIONAL_DADOS.md):**
+
 - **Remoção de `ID`:** chave artificial sequencial sem valor preditivo.
 - **Padronização de nomes:** `PAY_0` → `PAY_1` e `default.payment.next.month` → `default`.
 - **Consolidação de códigos não documentados:** `EDUCATION` (`0, 5, 6` → `4 - Outros`, 345 linhas) e `MARRIAGE` (`0` → `3 - Outros`, 54 linhas).
@@ -89,14 +96,14 @@ Executa comparação de **6 métodos candidatos** via Validação Cruzada Estrat
 
 #### Comparação dos 6 Modelos Candidatos (CV Estratificada 5-Fold na Base de Treino)
 
-| Modelo Candidato | ROC-AUC (média ± dp) | PR-AUC | F1-Score | Recall | Precision |
-|---|---:|---:|---:|---:|---:|
-| **HistGradientBoosting** *(Líder)* | **0.7881 ± 0.0077** | **0.5641** | 0.5435 | 0.6359 | 0.4745 |
-| RandomForest | 0.7876 ± 0.0085 | 0.5600 | **0.5493** | 0.5786 | **0.5228** |
-| XGBoost | 0.7859 ± 0.0091 | 0.5630 | 0.5423 | 0.6301 | 0.4760 |
-| LightGBM | 0.7846 ± 0.0087 | 0.5626 | 0.5388 | 0.6177 | 0.4779 |
-| LogisticRegression *(Baseline)* | 0.7685 ± 0.0087 | 0.5266 | 0.5265 | 0.6316 | 0.4514 |
-| DecisionTree | 0.7537 ± 0.0065 | 0.5151 | 0.5116 | **0.6374** | 0.4293 |
+| Modelo Candidato                            |     ROC-AUC (média ± dp) |           PR-AUC |         F1-Score |           Recall |        Precision |
+| ------------------------------------------- | -------------------------: | ---------------: | ---------------: | ---------------: | ---------------: |
+| **HistGradientBoosting** *(Líder)* | **0.7881 ± 0.0077** | **0.5641** |           0.5435 |           0.6359 |           0.4745 |
+| RandomForest                                |           0.7876 ± 0.0085 |           0.5600 | **0.5493** |           0.5786 | **0.5228** |
+| XGBoost                                     |           0.7859 ± 0.0091 |           0.5630 |           0.5423 |           0.6301 |           0.4760 |
+| LightGBM                                    |           0.7846 ± 0.0087 |           0.5626 |           0.5388 |           0.6177 |           0.4779 |
+| LogisticRegression *(Baseline)*           |           0.7685 ± 0.0087 |           0.5266 |           0.5265 |           0.6316 |           0.4514 |
+| DecisionTree                                |           0.7537 ± 0.0065 |           0.5151 |           0.5116 | **0.6374** |           0.4293 |
 
 #### Desempenho do Modelo Campeão (`HistGradientBoosting` tunado) no Hold-out (`test.csv`)
 
@@ -113,17 +120,20 @@ Executa comparação de **6 métodos candidatos** via Validação Cruzada Estrat
 ### Etapa 3 — Módulo de Serviço e Demonstração (`servicos/`)
 
 #### 1. Subir a API REST com Uvicorn
+
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn servicos.app:app --host 127.0.0.1 --port 8000
 ```
 
 Após subir o servidor, acesse no navegador:
+
 - **Interface Web Interativa de Demonstração:** `http://127.0.0.1:8000/` *(possui botões de perfis pré-preenchidos de Baixo, Moderado e Alto Risco)*
 - **Documentação Interativa Swagger (OpenAPI):** `http://127.0.0.1:8000/docs`
 - **Status do Serviço:** `http://127.0.0.1:8000/health`
 - **Metadados do Modelo:** `http://127.0.0.1:8000/model/info`
 
 #### 2. Subir a Interface Web em Streamlit (`interface/`)
+
 Com a API FastAPI rodando no terminal acima, abra um segundo terminal na raiz do projeto e execute:
 
 ```powershell
@@ -131,11 +141,13 @@ Com a API FastAPI rodando no terminal acima, abra um segundo terminal na raiz do
 ```
 
 A interface abrirá em `http://localhost:8501` com três abas:
+
 - **Simulador Individual (API):** perfis prontos (baixo, moderado e alto risco), formulário completo e inspeção do JSON enviado/recebido de `POST /predict`.
 - **Predição em Lote (API):** avaliação em lote sobre amostra do `test.csv` ou upload de CSV via `POST /predict/batch` com exportação dos resultados.
 - **Painel do Modelo & EDA:** métricas do modelo campeão (`GET /model/info`), ranking dos 6 candidatos e galeria de gráficos das Etapas 1 e 2.
 
 #### 3. Executar o Cliente de Demonstração via Terminal
+
 ```powershell
 # Contra o servidor Uvicorn em execução:
 .\.venv\Scripts\python.exe servicos/demo_client.py --url http://127.0.0.1:8000
@@ -145,16 +157,17 @@ A interface abrirá em `http://localhost:8501` com três abas:
 ```
 
 #### 4. Executar a Suíte de Testes Automatizados
+
 ```powershell
 .\.venv\Scripts\pytest.exe -v pipeline_dados/test_etl.py servicos/test_api.py interface/test_interface.py
 ```
 
 #### Endpoints Disponíveis
 
-| Método | Rota | Descrição |
-|---|---|---|
-| `GET` | `/` | Interface web de demonstração do serviço |
-| `GET` | `/health` | Verifica saúde da API e carregamento do binário |
-| `GET` | `/model/info` | Retorna algoritmo campeão, versão, métricas de hold-out e top features |
-| `POST` | `/predict` | Predição unitária com probabilidade, classe, faixa de risco e ação sugerida |
-| `POST` | `/predict/batch` | Predição em lote (até 500 clientes por requisição) |
+| Método  | Rota               | Descrição                                                                      |
+| -------- | ------------------ | -------------------------------------------------------------------------------- |
+| `GET`  | `/`              | Interface web de demonstração do serviço                                      |
+| `GET`  | `/health`        | Verifica saúde da API e carregamento do binário                                |
+| `GET`  | `/model/info`    | Retorna algoritmo campeão, versão, métricas de hold-out e top features        |
+| `POST` | `/predict`       | Predição unitária com probabilidade, classe, faixa de risco e ação sugerida |
+| `POST` | `/predict/batch` | Predição em lote (até 500 clientes por requisição)                          |
