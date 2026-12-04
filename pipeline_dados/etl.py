@@ -154,6 +154,7 @@ def split_and_save(
     outputs_dir: Path = DATA_OUTPUTS_DIR,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Salva o dataset tratado, realiza divisão estratificada treino/teste e persiste o relatório."""
+    outputs_dir = Path(outputs_dir)
     outputs_dir.mkdir(parents=True, exist_ok=True)
 
     df_train, df_test = train_test_split(
@@ -175,19 +176,27 @@ def split_and_save(
         "test_default_rate": round(float(df_test[TARGET_COL].mean()), 6),
     }
 
-    df_clean.to_csv(PROCESSED_DATA_PATH, index=False)
-    df_train.to_csv(TRAIN_DATA_PATH, index=False)
-    df_test.to_csv(TEST_DATA_PATH, index=False)
+    processed_path = outputs_dir / PROCESSED_DATA_PATH.name
+    train_path = outputs_dir / TRAIN_DATA_PATH.name
+    test_path = outputs_dir / TEST_DATA_PATH.name
+    quality_report_path = outputs_dir / QUALITY_REPORT_PATH.name
 
-    with open(QUALITY_REPORT_PATH, "w", encoding="utf-8") as f:
+    df_clean.to_csv(processed_path, index=False)
+    df_train.to_csv(train_path, index=False)
+    df_test.to_csv(test_path, index=False)
+
+    with open(quality_report_path, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2, ensure_ascii=False)
 
     return df_train, df_test
 
 
-def run_etl() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict[str, Any]]:
+def run_etl(
+    raw_path: Path = RAW_DATA_PATH,
+    outputs_dir: Path = DATA_OUTPUTS_DIR,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict[str, Any]]:
     """Executa o fluxo completo de ETL (Extract -> Transform -> Load)."""
-    df_raw = extract_raw_data()
+    df_raw = extract_raw_data(path=raw_path)
     df_clean, report = clean_and_transform(df_raw)
-    df_train, df_test = split_and_save(df_clean, report)
+    df_train, df_test = split_and_save(df_clean, report, outputs_dir=outputs_dir)
     return df_clean, df_train, df_test, report

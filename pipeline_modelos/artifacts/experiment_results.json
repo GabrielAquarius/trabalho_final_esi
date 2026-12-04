@@ -1,0 +1,86 @@
+{
+  "cv_folds": 5,
+  "primary_selection_metric": "roc_auc_mean",
+  "train_samples": 23972,
+  "scale_pos_weight": 3.5196,
+  "ranking": [
+    {
+      "model": "HistGradientBoosting",
+      "roc_auc_mean": 0.7881,
+      "roc_auc_std": 0.00766,
+      "pr_auc_mean": 0.56411,
+      "pr_auc_std": 0.00898,
+      "f1_mean": 0.54345,
+      "f1_std": 0.00696,
+      "precision_mean": 0.47447,
+      "recall_mean": 0.63594,
+      "accuracy_mean": 0.7636,
+      "cv_duration_sec": 65.97
+    },
+    {
+      "model": "RandomForest",
+      "roc_auc_mean": 0.78756,
+      "roc_auc_std": 0.00852,
+      "pr_auc_mean": 0.56001,
+      "pr_auc_std": 0.00903,
+      "f1_mean": 0.5493,
+      "f1_std": 0.0088,
+      "precision_mean": 0.52283,
+      "recall_mean": 0.57862,
+      "accuracy_mean": 0.78988,
+      "cv_duration_sec": 66.28
+    },
+    {
+      "model": "XGBoost",
+      "roc_auc_mean": 0.78587,
+      "roc_auc_std": 0.00905,
+      "pr_auc_mean": 0.56303,
+      "pr_auc_std": 0.0116,
+      "f1_mean": 0.54228,
+      "f1_std": 0.00472,
+      "precision_mean": 0.47597,
+      "recall_mean": 0.63009,
+      "accuracy_mean": 0.76464,
+      "cv_duration_sec": 12.37
+    },
+    {
+      "model": "LightGBM",
+      "roc_auc_mean": 0.78464,
+      "roc_auc_std": 0.00873,
+      "pr_auc_mean": 0.56261,
+      "pr_auc_std": 0.01318,
+      "f1_mean": 0.53882,
+      "f1_std": 0.00466,
+      "precision_mean": 0.47785,
+      "recall_mean": 0.61765,
+      "accuracy_mean": 0.76606,
+      "cv_duration_sec": 9.67
+    },
+    {
+      "model": "LogisticRegression",
+      "roc_auc_mean": 0.76848,
+      "roc_auc_std": 0.00873,
+      "pr_auc_mean": 0.52661,
+      "pr_auc_std": 0.01451,
+      "f1_mean": 0.5265,
+      "f1_std": 0.0078,
+      "precision_mean": 0.45144,
+      "recall_mean": 0.6316,
+      "accuracy_mean": 0.74862,
+      "cv_duration_sec": 3.46
+    },
+    {
+      "model": "DecisionTree",
+      "roc_auc_mean": 0.75366,
+      "roc_auc_std": 0.00649,
+      "pr_auc_mean": 0.51508,
+      "pr_auc_std": 0.00654,
+      "f1_mean": 0.51163,
+      "f1_std": 0.01367,
+      "precision_mean": 0.42928,
+      "recall_mean": 0.63744,
+      "accuracy_mean": 0.72985,
+      "cv_duration_sec": 6.91
+    }
+  ]
+}
