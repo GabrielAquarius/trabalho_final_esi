@@ -13,12 +13,13 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from pipeline_dados.config import (
     PROCESSED_DATA_PATH,
+    QUALITY_REPORT_PATH,
     RAW_FEATURE_COLS,
     TARGET_COL,
     TEST_DATA_PATH,
     TRAIN_DATA_PATH,
 )
-from pipeline_dados.etl import clean_and_transform, extract_raw_data
+from pipeline_dados.etl import clean_and_transform, extract_raw_data, split_and_save
 
 
 def test_clean_and_transform_invariants() -> None:
@@ -41,3 +42,17 @@ def test_saved_splits_stratification() -> None:
 
     assert len(df_train) + len(df_test) == len(df_clean)
     assert abs(df_train[TARGET_COL].mean() - df_test[TARGET_COL].mean()) < 0.005
+
+
+def test_split_and_save_uses_custom_outputs_dir(tmp_path: Path) -> None:
+    df_clean = pd.read_csv(PROCESSED_DATA_PATH).head(100).copy()
+    report: dict[str, object] = {}
+
+    df_train, df_test = split_and_save(df_clean, report, outputs_dir=tmp_path)
+
+    assert (tmp_path / PROCESSED_DATA_PATH.name).exists()
+    assert (tmp_path / TRAIN_DATA_PATH.name).exists()
+    assert (tmp_path / TEST_DATA_PATH.name).exists()
+    assert (tmp_path / QUALITY_REPORT_PATH.name).exists()
+    assert len(df_train) == 80
+    assert len(df_test) == 20
