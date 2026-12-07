@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESI - Predição de Inadimplência de Crédito</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --low: #16a34a;
+      --mod: #d97706;
+      --high: #ea580c;
+      --crit: #dc2626;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #fff;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    header h1 { margin: 0; font-size: 1.4rem; }
+    header p { margin: 0.2rem 0 0; opacity: 0.85; font-size: 0.9rem; }
+    .header-links a {
+      color: #fff;
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.4);
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      margin-left: 0.5rem;
+    }
+    .header-links a:hover { background: rgba(255,255,255,0.15); }
+    .container { max-width: 1180px; margin: 1.5rem auto; padding: 0 1rem 3rem; display: grid; grid-template-columns: 2fr 1fr; gap: 1.25rem; }
+    @media (max-width: 920px) { .container { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .card h2 { margin-top: 0; font-size: 1.1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.6rem; }
+    .presets { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+    .btn-outline { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; }
+    .btn-outline:hover { background: #dbeafe; }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; padding: 0.75rem; font-size: 1rem; margin-top: 1rem; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .section-title { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 1rem 0 0.5rem; font-weight: 700; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; }
+    .grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.5rem; }
+    @media (max-width: 680px) { .grid-3, .grid-6 { grid-template-columns: repeat(2, 1fr); } }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.2rem; font-weight: 600; }
+    input, select { width: 100%; padding: 0.45rem 0.55rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.9rem; }
+    .result-box { text-align: center; padding: 1rem; border-radius: 8px; background: #f8fafc; border: 1px solid var(--border); }
+    .prob-big { font-size: 2.4rem; font-weight: 800; margin: 0.3rem 0; }
+    .badge { display: inline-block; padding: 0.3rem 0.8rem; border-radius: 999px; color: #fff; font-weight: 700; font-size: 0.85rem; }
+    .bar-bg { width: 100%; height: 12px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 0.8rem 0; }
+    .bar-fill { height: 100%; width: 0%; transition: width 0.35s ease; }
+    .meta-list { font-size: 0.88rem; padding: 0; list-style: none; margin: 0.5rem 0 0; }
+    .meta-list li { display: flex; justify-content: space-between; padding: 0.35rem 0; border-bottom: 1px dashed var(--border); }
+    .action-box { margin-top: 0.9rem; font-size: 0.88rem; text-align: left; background: #fff; padding: 0.75rem; border-radius: 6px; border-left: 4px solid var(--primary); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Sistema Inteligente de Predição de Inadimplência</h1>
+      <p>Trabalho Final — Engenharia de Sistemas Inteligentes (CK0444 / UFC)</p>
+    </div>
+    <div class="header-links">
+      <a href="/docs" target="_blank">Swagger UI (/docs)</a>
+      <a href="/model/info" target="_blank">Metadados (/model/info)</a>
+      <a href="/health" target="_blank">Health (/health)</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Simulador de Cliente (Demonstração do Serviço)</h2>
+      <div class="presets">
+        <button type="button" class="btn-outline" onclick="applyPreset('low')">Carregar Perfil Baixo Risco</button>
+        <button type="button" class="btn-outline" onclick="applyPreset('medium')">Carregar Perfil Risco Moderado</button>
+        <button type="button" class="btn-outline" onclick="applyPreset('high')">Carregar Perfil Alto Risco</button>
+      </div>
+
+      <form id="predictForm">
+        <div class="section-title">1. Perfil Demográfico e Limite</div>
+        <div class="grid-3">
+          <div><label>LIMIT_BAL (NT$)</label><input type="number" id="LIMIT_BAL" value="200000" required /></div>
+          <div><label>AGE (Idade)</label><input type="number" id="AGE" min="18" max="100" value="35" required /></div>
+          <div>
+            <label>SEX (Sexo)</label>
+            <select id="SEX"><option value="1">1 - Masculino</option><option value="2" selected>2 - Feminino</option></select>
+          </div>
+          <div>
+            <label>EDUCATION (Escolaridade)</label>
+            <select id="EDUCATION">
+              <option value="1">1 - Pós-graduação</option>
+              <option value="2" selected>2 - Universidade</option>
+              <option value="3">3 - Ensino Médio</option>
+              <option value="4">4 - Outros</option>
+            </select>
+          </div>
+          <div>
+            <label>MARRIAGE (Estado Civil)</label>
+            <select id="MARRIAGE">
+              <option value="1" selected>1 - Casado(a)</option>
+              <option value="2">2 - Solteiro(a)</option>
+              <option value="3">3 - Outros</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-title">2. Status de Pagamento dos Últimos 6 Meses (-2: Sem consumo | -1: Pago integral | 0: Rotativo em dia | >=1: Meses de atraso)</div>
+        <div class="grid-6">
+          <div><label>PAY_1 (Set)</label><input type="number" id="PAY_1" min="-2" max="8" value="-1" required /></div>
+          <div><label>PAY_2 (Ago)</label><input type="number" id="PAY_2" min="-2" max="8" value="-1" required /></div>
+          <div><label>PAY_3 (Jul)</label><input type="number" id="PAY_3" min="-2" max="8" value="0" required /></div>
+          <div><label>PAY_4 (Jun)</label><input type="number" id="PAY_4" min="-2" max="8" value="0" required /></div>
+          <div><label>PAY_5 (Mai)</label><input type="number" id="PAY_5" min="-2" max="8" value="-1" required /></div>
+          <div><label>PAY_6 (Abr)</label><input type="number" id="PAY_6" min="-2" max="8" value="-1" required /></div>
+        </div>
+
+        <div class="section-title">3. Valor das Faturas dos Últimos 6 Meses (BILL_AMT1..6)</div>
+        <div class="grid-6">
+          <div><label>BILL_AMT1</label><input type="number" id="BILL_AMT1" value="15000" required /></div>
+          <div><label>BILL_AMT2</label><input type="number" id="BILL_AMT2" value="14000" required /></div>
+          <div><label>BILL_AMT3</label><input type="number" id="BILL_AMT3" value="12500" required /></div>
+          <div><label>BILL_AMT4</label><input type="number" id="BILL_AMT4" value="11000" required /></div>
+          <div><label>BILL_AMT5</label><input type="number" id="BILL_AMT5" value="10000" required /></div>
+          <div><label>BILL_AMT6</label><input type="number" id="BILL_AMT6" value="9500" required /></div>
+        </div>
+
+        <div class="section-title">4. Valor Pago nos Últimos 6 Meses (PAY_AMT1..6)</div>
+        <div class="grid-6">
+          <div><label>PAY_AMT1</label><input type="number" id="PAY_AMT1" min="0" value="15000" required /></div>
+          <div><label>PAY_AMT2</label><input type="number" id="PAY_AMT2" min="0" value="14000" required /></div>
+          <div><label>PAY_AMT3</label><input type="number" id="PAY_AMT3" min="0" value="5000" required /></div>
+          <div><label>PAY_AMT4</label><input type="number" id="PAY_AMT4" min="0" value="4000" required /></div>
+          <div><label>PAY_AMT5</label><input type="number" id="PAY_AMT5" min="0" value="10000" required /></div>
+          <div><label>PAY_AMT6</label><input type="number" id="PAY_AMT6" min="0" value="9500" required /></div>
+        </div>
+
+        <button type="submit" class="btn-primary">Executar Predição via API (POST /predict)</button>
+      </form>
+    </section>
+
+    <aside style="display: flex; flex-direction: column; gap: 1.25rem;">
+      <section class="card">
+        <h2>Resultado da Inferência</h2>
+        <div id="resultBox" class="result-box">
+          <div style="color: var(--muted); font-size: 0.9rem;">Probabilidade de Inadimplência</div>
+          <div id="probValue" class="prob-big">--%</div>
+          <span id="decisionBadge" class="badge" style="background: #6b7280;">Aguardando consulta</span>
+          <div class="bar-bg"><div id="probBar" class="bar-fill"></div></div>
+          <ul class="meta-list">
+            <li><span>Faixa de Risco</span><strong id="riskBand">-</strong></li>
+            <li><span>Threshold Calibrado</span><strong id="thresholdUsed">-</strong></li>
+            <li><span>Modelo</span><strong id="predModel">-</strong></li>
+          </ul>
+          <div id="actionBox" class="action-box">Preencha os dados ou escolha um perfil de exemplo e clique em <strong>Executar Predição</strong>.</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Modelo Campeão Embarcado</h2>
+        <ul class="meta-list" id="modelMetaList">
+          <li><span>Carregando metadados...</span><strong>...</strong></li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    const PRESETS = {
+      low: {
+        LIMIT_BAL: 300000, SEX: 2, EDUCATION: 1, MARRIAGE: 1, AGE: 38,
+        PAY_1: -1, PAY_2: -1, PAY_3: -1, PAY_4: -1, PAY_5: -1, PAY_6: -1,
+        BILL_AMT1: 18000, BILL_AMT2: 16500, BILL_AMT3: 15000, BILL_AMT4: 14200, BILL_AMT5: 12000, BILL_AMT6: 11500,
+        PAY_AMT1: 18000, PAY_AMT2: 16500, PAY_AMT3: 15000, PAY_AMT4: 14200, PAY_AMT5: 12000, PAY_AMT6: 11500
+      },
+      medium: {
+        LIMIT_BAL: 60000, SEX: 1, EDUCATION: 2, MARRIAGE: 2, AGE: 27,
+        PAY_1: 1, PAY_2: 0, PAY_3: 0, PAY_4: 0, PAY_5: 0, PAY_6: 0,
+        BILL_AMT1: 52000, BILL_AMT2: 49500, BILL_AMT3: 48000, BILL_AMT4: 45000, BILL_AMT5: 43000, BILL_AMT6: 41000,
+        PAY_AMT1: 1800, PAY_AMT2: 2000, PAY_AMT3: 1500, PAY_AMT4: 1800, PAY_AMT5: 1500, PAY_AMT6: 1500
+      },
+      high: {
+        LIMIT_BAL: 30000, SEX: 1, EDUCATION: 3, MARRIAGE: 2, AGE: 25,
+        PAY_1: 2, PAY_2: 2, PAY_3: 3, PAY_4: 2, PAY_5: 2, PAY_6: 2,
+        BILL_AMT1: 29800, BILL_AMT2: 29500, BILL_AMT3: 28900, BILL_AMT4: 28200, BILL_AMT5: 27500, BILL_AMT6: 26800,
+        PAY_AMT1: 0, PAY_AMT2: 500, PAY_AMT3: 0, PAY_AMT4: 0, PAY_AMT5: 500, PAY_AMT6: 0
+      }
+    };
+
+    const BAND_COLORS = { Baixo: "#16a34a", Moderado: "#d97706", Alto: "#ea580c", "Crítico": "#dc2626" };
+
+    function applyPreset(key) {
+      const data = PRESETS[key];
+      for (const [field, val] of Object.entries(data)) {
+        const el = document.getElementById(field);
+        if (el) el.value = val;
+      }
+      runPrediction();
+    }
+
+    function collectPayload() {
+      const intFields = ["SEX", "EDUCATION", "MARRIAGE", "AGE", "PAY_1", "PAY_2", "PAY_3", "PAY_4", "PAY_5", "PAY_6"];
+      const floatFields = ["LIMIT_BAL", "BILL_AMT1", "BILL_AMT2", "BILL_AMT3", "BILL_AMT4", "BILL_AMT5", "BILL_AMT6", "PAY_AMT1", "PAY_AMT2", "PAY_AMT3", "PAY_AMT4", "PAY_AMT5", "PAY_AMT6"];
+      const payload = {};
+      intFields.forEach(f => payload[f] = parseInt(document.getElementById(f).value, 10));
+      floatFields.forEach(f => payload[f] = parseFloat(document.getElementById(f).value));
+      return payload;
+    }
+
+    async function runPrediction() {
+      const res = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(collectPayload())
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert("Erro de validação: " + JSON.stringify(data.detail));
+        return;
+      }
+      const pct = (data.default_probability * 100).toFixed(2) + "%";
+      const color = BAND_COLORS[data.risk_band] || "#1d4ed8";
+      document.getElementById("probValue").textContent = pct;
+      document.getElementById("probValue").style.color = color;
+      const badge = document.getElementById("decisionBadge");
+      badge.textContent = `${data.default_label} (Classe ${data.default_prediction})`;
+      badge.style.background = data.default_prediction === 1 ? "#dc2626" : "#16a34a";
+      const bar = document.getElementById("probBar");
+      bar.style.width = `${Math.min(data.default_probability * 100, 100)}%`;
+      bar.style.background = color;
+      document.getElementById("riskBand").textContent = data.risk_band;
+      document.getElementById("thresholdUsed").textContent = data.threshold_used.toFixed(2);
+      document.getElementById("predModel").textContent = `${data.model_name} v${data.model_version}`;
+      document.getElementById("actionBox").textContent = data.recommended_action;
+    }
+
+    async function loadModelInfo() {
+      const res = await fetch("/model/info");
+      if (!res.ok) return;
+      const m = await res.json();
+      const hm = m.holdout_metrics || {};
+      document.getElementById("modelMetaList").innerHTML = `
+        <li><span>Algoritmo</span><strong>${m.model_name}</strong></li>
+        <li><span>Versão</span><strong>${m.model_version}</strong></li>
+        <li><span>ROC-AUC (Hold-out)</span><strong>${(hm.roc_auc ?? 0).toFixed(4)}</strong></li>
+        <li><span>PR-AUC (Hold-out)</span><strong>${(hm.pr_auc ?? 0).toFixed(4)}</strong></li>
+        <li><span>F1-Score (Hold-out)</span><strong>${(hm.f1_score ?? 0).toFixed(4)}</strong></li>
+        <li><span>Recall (Hold-out)</span><strong>${(hm.recall ?? 0).toFixed(4)}</strong></li>
+        <li><span>Threshold Ótimo</span><strong>${m.optimal_threshold.toFixed(2)}</strong></li>
+      `;
+    }
+
+    document.getElementById("predictForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runPrediction();
+    });
+
+    loadModelInfo();
+  </script>
+</body>
+</html>
