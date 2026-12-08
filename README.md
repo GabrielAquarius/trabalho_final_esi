@@ -32,9 +32,11 @@ trabalho_final_esi/
     ├── schemas.py                       # Contratos Pydantic de entrada e saída
     ├── predictor.py                     # Encapsulamento do binário .joblib e faixas de risco
     ├── app.py                           # API REST em FastAPI (/health, /model/info, /predict, /predict/batch, /docs, /)
+    ├── loop_factory.py                  # Event loop do Windows que filtra o ruído de ConnectionResetError no F5
     ├── static/index.html                # Interface web interativa de demonstração (acessível em /)
-    ├── demo_client.py                   # Cliente CLI para demonstração (--local ou --url)
-    └── test_api.py                      # Testes automatizados da API (pytest)
+    ├── demo_client.py                    # Cliente CLI para demonstração (--local ou --url)
+    ├── test_api.py                       # Testes automatizados da API (pytest)
+    └── test_loop_factory.py              # Testes do filtro de ConnectionResetError no Windows
 
 └── interface/                           # INTERFACE — Aplicação Streamlit (consome a API REST)
     ├── app.py                           # Simulador individual, predição em lote e painel de modelo/EDA
@@ -122,8 +124,10 @@ Executa comparação de **6 métodos candidatos** via Validação Cruzada Estrat
 #### 1. Subir a API REST com Uvicorn
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn servicos.app:app --host 127.0.0.1 --port 8000
+.\.venv\Scripts\python.exe -m uvicorn servicos.app:app --loop servicos.loop_factory:quiet_loop_factory --host 127.0.0.1 --port 8000
 ```
+
+> **Nota:** o `--loop servicos.loop_factory:quiet_loop_factory` evita que o terminal seja poluído com `ConnectionResetError [WinError 10054]` a cada atualização da página (F5). Ao recarregar, o navegador cancela a conexão em andamento e o `ProactorEventLoop` do Windows, ao tentar fechar o socket, dispara esse traceback inofensivo. O filtro ignora **somente** esse caso e mantém qualquer outro erro do asyncio visível.
 
 Após subir o servidor, acesse no navegador:
 
@@ -159,7 +163,7 @@ A interface abrirá em `http://localhost:8501` com três abas:
 #### 4. Executar a Suíte de Testes Automatizados
 
 ```powershell
-.\.venv\Scripts\pytest.exe -v pipeline_dados/test_etl.py servicos/test_api.py interface/test_interface.py
+.\.venv\Scripts\pytest.exe -v pipeline_dados/test_etl.py pipeline_modelos/test_modelos.py servicos/test_api.py servicos/test_loop_factory.py interface/test_interface.py
 ```
 
 #### Endpoints Disponíveis

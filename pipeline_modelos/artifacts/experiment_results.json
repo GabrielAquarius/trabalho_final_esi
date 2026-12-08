@@ -15,7 +15,7 @@
       "precision_mean": 0.47447,
       "recall_mean": 0.63594,
       "accuracy_mean": 0.7636,
-      "cv_duration_sec": 65.97
+      "cv_duration_sec": 23.21
     },
     {
       "model": "RandomForest",
@@ -28,7 +28,7 @@
       "precision_mean": 0.52283,
       "recall_mean": 0.57862,
       "accuracy_mean": 0.78988,
-      "cv_duration_sec": 66.28
+      "cv_duration_sec": 15.95
     },
     {
       "model": "XGBoost",
@@ -41,7 +41,7 @@
       "precision_mean": 0.47597,
       "recall_mean": 0.63009,
       "accuracy_mean": 0.76464,
-      "cv_duration_sec": 12.37
+      "cv_duration_sec": 5.89
     },
     {
       "model": "LightGBM",
@@ -54,7 +54,7 @@
       "precision_mean": 0.47785,
       "recall_mean": 0.61765,
       "accuracy_mean": 0.76606,
-      "cv_duration_sec": 9.67
+      "cv_duration_sec": 5.33
     },
     {
       "model": "LogisticRegression",
@@ -67,7 +67,7 @@
       "precision_mean": 0.45144,
       "recall_mean": 0.6316,
       "accuracy_mean": 0.74862,
-      "cv_duration_sec": 3.46
+      "cv_duration_sec": 1.33
     },
     {
       "model": "DecisionTree",
@@ -80,7 +80,7 @@
       "precision_mean": 0.42928,
       "recall_mean": 0.63744,
       "accuracy_mean": 0.72985,
-      "cv_duration_sec": 6.91
+      "cv_duration_sec": 5.3
     }
   ]
 }

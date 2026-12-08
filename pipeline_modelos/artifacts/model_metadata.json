@@ -1,7 +1,7 @@
 {
   "model_name": "HistGradientBoosting",
   "model_version": "1.0.0",
-  "trained_at_utc": "2026-12-01T17:02:22.801059+00:00",
+  "trained_at_utc": "2026-12-08T11:44:01.107570+00:00",
   "python_version": "3.14.10",
   "binary_path": "pipeline_modelos/artifacts/modelo_campeao.joblib",
   "binary_size_kb": 123.38,
