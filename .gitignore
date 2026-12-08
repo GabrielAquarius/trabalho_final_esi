@@ -4,6 +4,8 @@ venv/
 ENV/
 env/
 
+TrabalhoFinal.pdf
+
 # Bytecode e caches Python
 __pycache__/
 *.py[cod]
